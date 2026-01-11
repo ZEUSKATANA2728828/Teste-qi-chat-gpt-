@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Teste de QI Avançado</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #0f172a;
+  color: #fff;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+}
+.container {
+  background: #020617;
+  padding: 20px;
+  border-radius: 12px;
+  max-width: 650px;
+  width: 100%;
+}
+h1, h2 {
+  text-align: center;
+}
+select, button {
+  width: 100%;
+  padding: 10px;
+  margin-top: 10px;
+  border-radius: 8px;
+  border: none;
+  font-size: 16px;
+}
+button {
+  background: #2563eb;
+  color: white;
+  cursor: pointer;
+}
+button:hover {
+  background: #1e40af;
+}
+.option {
+  background: #1e293b;
+  margin-top: 8px;
+}
+.correct { color: #22c55e; }
+.wrong { color: #ef4444; }
+.hidden { display: none; }
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<h1>Teste de QI</h1>
+
+<div id="start">
+  <h2>Série escolar</h2>
+  <select id="serie">
+    <option value="">Selecione</option>
+    <option value="fund1">Fundamental I</option>
+    <option value="fund2">Fundamental II</option>
+    <option value="medio">Ensino Médio</option>
+    <option value="superior">Superior</option>
+  </select>
+
+  <h2>Dificuldade</h2>
+  <select id="nivel">
+    <option value="">Selecione</option>
+    <option value="facil">Fácil</option>
+    <option value="medio">Médio</option>
+    <option value="dificil">Difícil</option>
+  </select>
+
+  <button onclick="iniciar()">Começar</button>
+</div>
+
+<div id="quiz" class="hidden">
+  <h2 id="contador"></h2>
+  <p id="pergunta"></p>
+  <div id="opcoes"></div>
+</div>
+
+<div id="resultado" class="hidden"></div>
+
+</div>
+
+<script>
+let perguntas = [];
+let atual = 0;
+let pontos = 0;
+let log = [];
+let perfil = [];
+
+const banco = {
+  facil: [
+    {q:"Qual número completa: 3, 6, 9, ?", o:["10","12","15","18"], a:1},
+    {q:"Qual figura tem 3 lados?", o:["Quadrado","Círculo","Triângulo","Retângulo"], a:2},
+    {q:"Quanto é 20 + 30?", o:["40","50","60","70"], a:1},
+    {q:"Qual é o oposto de alto?", o:["Grande","Baixo","Curto","Largo"], a:1}
+  ],
+  medio: [
+    {q:"Se 5x + 10 = 35, x vale:", o:["3","4","5","6"], a:1},
+    {q:"Qual palavra não combina?", o:["Cão","Gato","Pássaro","Mesa"], a:3},
+    {q:"Sequência: 2, 4, 8, 16, ?", o:["18","24","30","32"], a:3},
+    {q:"Qual tem maior área?", o:["4x4","2x8","Ambas","Nenhuma"], a:2}
+  ],
+  dificil: [
+    {q:"Se A>B e B>C, então:", o:["C>A","A>C","B>A","C=B"], a:1},
+    {q:"Qual número é primo?", o:["21","27","29","39"], a:2},
+    {q:"Resolva: (3² + 4²)", o:["12","25","49","7"], a:1},
+    {q:"Qual padrão continua: ▲ ■ ▲ ■ ?", o:["■","▲","●","◆"], a:0}
+  ],
+  pessoal: [
+    {q:"Você costuma ler livros?", o:["Nunca","Raramente","Às vezes","Sempre"], a:3, p:true},
+    {q:"Quantas horas você dorme por noite?", o:["Menos de 5","5-6","7-8","8+"], a:2, p:true},
+    {q:"Você aprende coisas novas com frequência?", o:["Não","Pouco","Sim","Sempre"], a:3, p:true}
+  ]
+};
+
+function iniciar(){
+  const nivel = document.getElementById("nivel").value;
+  if(!nivel){ alert("Selecione tudo"); return; }
+
+  perguntas = [
+    ...banco[nivel],
+    ...banco[nivel],
+    ...banco[nivel],
+    ...banco.pessoal
+  ].slice(0,15);
+
+  document.getElementById("start").classList.add("hidden");
+  document.getElementById("quiz").classList.remove("hidden");
+  mostrar();
+}
+
+function mostrar(){
+  if(atual >= perguntas.length){
+    finalizar();
+    return;
+  }
+  document.getElementById("contador").innerText = `Pergunta ${atual+1} de 15`;
+  document.getElementById("pergunta").innerText = perguntas[atual].q;
+  const op = document.getElementById("opcoes");
+  op.innerHTML = "";
+  perguntas[atual].o.forEach((txt,i)=>{
+    let b = document.createElement("button");
+    b.className = "option";
+    b.innerText = txt;
+    b.onclick = ()=>responder(i);
+    op.appendChild(b);
+  });
+}
+
+function responder(i){
+  let p = perguntas[atual];
+  let certo = i === p.a;
+  if(p.p){
+    perfil.push(i);
+  } else if(certo){
+    pontos += 10;
+  }
+  log.push({q:p.q, c:certo, r:p.o[p.a], u:p.o[i]});
+  atual++;
+  mostrar();
+}
+
+function finalizar(){
+  document.getElementById("quiz").classList.add("hidden");
+  let qi = Math.min(200, Math.max(1, pontos + 80));
+  let dicas = "";
+
+  if(perfil[0] < 2) dicas += "📚 Leia mais livros diariamente.<br>";
+  if(perfil[1] < 2) dicas += "😴 Durma melhor para melhorar memória.<br>";
+  if(perfil[2] < 2) dicas += "🧠 Aprenda algo novo toda semana.<br>";
+
+  let html = `<h2>QI estimado: ${qi}</h2><h3>Resultados:</h3>`;
+  log.forEach((l,i)=>{
+    html += `<p class="${l.c?'correct':'wrong'}">
+    ${i+1}. ${l.q}<br>
+    Sua resposta: ${l.u}<br>
+    Correta: ${l.r}</p>`;
+  });
+  html += `<h3>Como aumentar seu QI:</h3>${dicas || "Continue treinando seu cérebro!"}`;
+  document.getElementById("resultado").innerHTML = html;
+  document.getElementById("resultado").classList.remove("hidden");
+}
+</script>
+</body>
+  </html>
